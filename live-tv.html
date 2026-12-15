@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البث المباشر</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0f172a;--sf:#1e293b;--sf2:#273449;--ink:#e8eef6;--mute:#94a3b8;--line:#334155;--ac:#38bdf8;--bad:#fb7185;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,system-ui,sans-serif;line-height:1.55;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;max-width:1400px;margin:auto;padding:16px}
+.pl{align-self:start;position:sticky;top:16px}
+.stage{position:relative;background:#000;border-radius:14px 14px 0 0;aspect-ratio:16/9;overflow:hidden}
+video{width:100%;height:100%;display:block;background:#000}
+.st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(0,0,0,.72);font-size:15px}
+.st.err{color:var(--bad)}.st[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;background:var(--sf);padding:12px 14px;border-radius:0 0 14px 14px}
+.bar .lg{width:44px;height:44px}.bar .t{flex:1;min-width:0}
+.bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--mute)}
+.lg{width:52px;height:52px;border-radius:10px;background:var(--sf2);object-fit:contain;flex:none}
+.ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ac);font-size:20px}
+.ib{width:38px;height:38px;border-radius:50%;background:var(--sf2);font-size:18px;color:var(--mute);flex:none}
+.ib.on{color:#f43f5e}
+.tools{display:flex;gap:8px;margin-top:12px}
+.q{flex:1;min-width:0;background:var(--sf);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:9px 16px;font:inherit;font-size:15px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:thin}
+.pill{flex:none;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:4px 14px;font-size:14px;color:var(--mute)}
+.pill[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#06202e;font-weight:700}
+.flags{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);padding:4px 0 8px}
+.flags label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.cnt{font-size:13px;color:var(--mute);padding:2px 0 8px}
+.list{display:grid;gap:8px}
+.ch{display:flex;align-items:center;background:var(--sf);border-radius:12px;border:1px solid transparent}
+.ch.cur{border-color:var(--ac)}
+.pb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 10px;text-align:start}
+.pb .t{min-width:0}.nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .fv{width:42px;height:42px;font-size:18px;color:var(--mute)}.ch .fv.on{color:#f43f5e}
+.more{display:block;margin:14px auto;background:var(--sf2);border-radius:20px;padding:9px 28px}
+.msg{text-align:center;color:var(--mute);padding:32px 12px}
+.set{background:var(--sf);border-radius:12px;padding:12px 14px;margin-top:10px;display:grid;gap:8px;font-size:14px}
+.set[hidden]{display:none}.set input[type=text]{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;direction:ltr;text-align:left}
+@media (max-width:820px){.app{grid-template-columns:1fr;padding:0 12px 16px;gap:8px}.pl{top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin:0 -12px;padding:12px 12px 0}}
+</style>
+</head>
+<body>
+<div class="app">
+ <section class="pl" aria-label="المشغّل">
+  <div class="stage"><video id="v" controls autoplay playsinline></video><div class="st" id="st">اختر قناة لبدء المشاهدة</div></div>
+  <div class="bar"><div class="lg ph" id="bl">▶</div><div class="t"><b id="bn">لا توجد قناة مشغّلة</b><span class="sub" id="bc">&nbsp;</span></div><button class="ib" id="bf" aria-label="أضف للمفضلة" hidden>♥</button><button class="ib" id="gear" aria-label="الإعدادات">⚙</button></div>
+  <div class="set" id="set" hidden>
+   <label>وسيط CORS (اختياري). يُضاف قبل رابط البث، مثل: https://your-proxy.example/?url=
+    <input type="text" id="px" placeholder="اتركه فارغاً لعدم استخدام وسيط"></label>
+   <button class="pill" id="pxs">حفظ الوسيط</button>
+  </div>
+ </section>
+ <section aria-label="القنوات">
+  <div class="tools"><input class="q" id="q" type="search" placeholder="ابحث باسم القناة" aria-label="بحث"></div>
+  <div class="pills" id="pills" role="group" aria-label="التصنيفات"></div>
+  <div class="flags">
+   <label><input type="checkbox" id="fh" checked> روابط https فقط</label>
+   <label><input type="checkbox" id="fa"> قنوات عربية</label>
+   <label><input type="checkbox" id="ff"> المفضلة فقط</label>
+  </div>
+  <div class="cnt" id="cnt"></div>
+  <div class="list" id="list"><p class="msg">جاري تحميل قائمة القنوات…</p></div>
+  <button class="more" id="more" hidden></button>
+ </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+(function(){
+var PLAYLIST="https://iptv-org.github.io/iptv/index.m3u",PAGE=48;
+var AR_ID=/\.(ae|sa|eg|tn|ma|qa|lb|jo|iq|dz|kw|bh|om|ly|sy|ye|sd|ps|mr|so|dj|km)(@|$)/i,AR_TXT=/[\u0600-\u06FF]/;
+var CAT={News:"أخبار",Sports:"رياضة",Movies:"أفلام",Kids:"أطفال",Entertainment:"ترفيه",Music:"موسيقى",Documentary:"وثائقي",General:"عام",Religious:"ديني",Series:"مسلسلات",Comedy:"كوميديا",Education:"تعليم",Animation:"رسوم متحركة",Culture:"ثقافة",Lifestyle:"أسلوب حياة",Family:"عائلي",Business:"أعمال",Weather:"طقس",Travel:"سفر",Cooking:"طبخ",Science:"علوم",Undefined:"أخرى"};
+var $=function(s){return document.querySelector(s)};
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var tr=function(c){return CAT[c]||c};
+var S={all:[],cat:"all",q:"",https:true,ar:false,fav:false,shown:PAGE,cur:null,hls:null,fixed:false};
+var favs=ls("favs",[]),proxy=ls("proxy","");
+var v=$("#v"),st=$("#st");
+
+function parse(t){
+ var L=t.split(/\r?\n/),out=[],m=null;
+ for(var i=0;i<L.length;i++){
+  var l=L[i].trim();if(!l)continue;
+  if(l.indexOf("#EXTINF")===0){
+   var a={},q=l.lastIndexOf('"'),k=l.indexOf(",",q<0?0:q);
+   l.replace(/([\w-]+)="([^"]*)"/g,function(_,n,x){a[n]=x});
+   var name=k>-1?l.slice(k+1).trim():"";
+   var cats=(a["group-title"]||"").split(";").map(function(x){return x.trim()}).filter(Boolean);
+   m={name:name||"بدون اسم",logo:a["tvg-logo"]||"",id:a["tvg-id"]||"",cats:cats.length?cats:["Undefined"]};
+   m.ar=AR_ID.test(m.id)||AR_TXT.test(m.name);
+  }else if(l.charAt(0)!=="#"&&m){m.url=l;m.i=out.length;out.push(m);m=null}
+ }
+ return out;
+}
+function load(){
+ $("#list").innerHTML='<p class="msg">جاري تحميل قائمة القنوات…</p>';
+ fetch(proxy&&!S.fixed?proxy+PLAYLIST:PLAYLIST).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  S.all=parse(t);if(!S.all.length)throw 0;pills();render();
+ }).catch(function(){
+  $("#list").innerHTML='<p class="msg">تعذّر تحميل القائمة. تحقق من الاتصال.<br><button class="more" id="rt">إعادة المحاولة</button></p>';
+ });
+}
+function pills(){
+ var n={};S.all.forEach(function(c){c.cats.forEach(function(g){n[g]=(n[g]||0)+1})});
+ var top=Object.keys(n).sort(function(a,b){return n[b]-n[a]}).slice(0,18);
+ $("#pills").innerHTML=['all'].concat(top).map(function(g){return'<button class="pill" data-c="'+esc(g)+'" aria-pressed="'+(g===S.cat)+'">'+(g==="all"?"الكل":esc(tr(g)))+'</button>'}).join("");
+}
+function list(){
+ var q=S.q.toLowerCase();
+ return S.all.filter(function(c){
+  return (!S.https||c.url.indexOf("https://")===0)&&(S.cat==="all"||c.cats.indexOf(S.cat)>-1)&&(!S.ar||c.ar)&&(!S.fav||favs.indexOf(c.url)>-1)&&(!q||c.name.toLowerCase().indexOf(q)>-1);
+ });
+}
+function logo(c,cls){
+ var l=esc((c.name||"?").charAt(0));
+ return c.logo?'<img class="lg '+cls+'" src="'+esc(c.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-l="'+l+'">':'<div class="lg ph '+cls+'">'+l+'</div>';
+}
+function render(){
+ var r=list(),box=$("#list");
+ $("#cnt").textContent=r.length.toLocaleString("ar")+" قناة";
+ if(!r.length){box.innerHTML='<p class="msg">ما لقينا قنوات بهذه الشروط. جرّب تغيير التصنيف أو إلغاء «https فقط».</p>';$("#more").hidden=true;return}
+ box.innerHTML=r.slice(0,S.shown).map(function(c){
+  var f=favs.indexOf(c.url)>-1;
+  return'<div class="ch'+(S.cur&&S.cur.url===c.url?" cur":"")+'"><button class="pb" data-p="'+c.i+'">'+logo(c,"")+'<span class="t"><span class="nm">'+esc(c.name)+'</span><span class="sub">'+esc(c.cats.map(tr).join("، "))+'</span></span></button><button class="fv'+(f?" on":"")+'" data-f="'+c.i+'" aria-label="'+(f?"إزالة من المفضلة":"أضف للمفضلة")+'">'+(f?"♥":"♡")+'</button></div>';
+ }).join("");
+ var left=r.length-S.shown,mb=$("#more");mb.hidden=left<=0;mb.textContent="عرض المزيد ("+Math.max(left,0).toLocaleString("ar")+")";
+}
+function setSt(t,err){if(!t){st.hidden=true;return}st.hidden=false;st.textContent=t;st.className="st"+(err?" err":"")}
+function fail(){setSt("البث متوقف أو محجوب (CORS أو قيود المنطقة). جرّب قناة ثانية، أو فعّل وسيط CORS من الإعدادات ⚙",true)}
+function kill(){if(S.hls){S.hls.destroy();S.hls=null}v.removeAttribute("src");v.load()}
+function play(c){
+ S.cur=c;kill();
+ $("#bn").textContent=c.name;$("#bc").textContent=c.cats.map(tr).join("، ");
+ var bl=$("#bl");bl.outerHTML=logo(c,"").replace('class="lg ','id="bl" class="lg ');
+ var bf=$("#bf");bf.hidden=false;favBtn();
+ if(/\.mpd(\?|$)/i.test(c.url)){setSt("هذه القناة بصيغة MPD وغير مدعومة هنا. جرّب قناة ثانية.",true);render();return}
+ setSt("جاري تحميل البث…");
+ var src=proxy?proxy+c.url:c.url,rec=false;
+ v.onplaying=function(){setSt("")};
+ if(window.Hls&&Hls.isSupported()){
+  var h=S.hls=new Hls({enableWorker:true});
+  h.loadSource(src);h.attachMedia(v);
+  h.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){})});
+  h.on(Hls.Events.ERROR,function(e,d){
+   if(!d.fatal)return;
+   if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!rec){rec=true;h.recoverMediaError()}else fail();
+  });
+ }else if(v.canPlayType("application/vnd.apple.mpegurl")){
+  v.src=src;v.onerror=fail;v.play().catch(function(){});
+ }else setSt("متصفحك لا يدعم تشغيل HLS.",true);
+ render();
+}
+function favBtn(){
+ var b=$("#bf");if(!S.cur)return;var f=favs.indexOf(S.cur.url)>-1;
+ b.className="ib"+(f?" on":"");b.textContent=f?"♥":"♡";b.setAttribute("aria-label",f?"إزالة من المفضلة":"أضف للمفضلة");
+}
+function toggleFav(c){
+ var i=favs.indexOf(c.url);if(i>-1)favs.splice(i,1);else favs.push(c.url);
+ ss("favs",favs);favBtn();render();
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.p!=null)play(S.all[+t.dataset.p]);
+ else if(t.dataset.f!=null)toggleFav(S.all[+t.dataset.f]);
+ else if(t.dataset.c!=null){S.cat=t.dataset.c;S.shown=PAGE;pills();render()}
+ else if(t.id==="more"){S.shown+=PAGE;render()}
+ else if(t.id==="bf")toggleFav(S.cur);
+ else if(t.id==="gear"){var s=$("#set");s.hidden=!s.hidden;$("#px").value=proxy}
+ else if(t.id==="pxs"){proxy=$("#px").value.trim();ss("proxy",proxy);$("#set").hidden=true;if(S.cur)play(S.cur)}
+ else if(t.id==="rt")load();
+});
+document.addEventListener("error",function(e){
+ var t=e.target;
+ if(t.tagName==="IMG"&&t.classList.contains("lg")){var d=document.createElement("div");d.className=t.className+" ph";d.textContent=t.dataset.l||"?";if(t.id)d.id=t.id;t.replaceWith(d)}
+},true);
+$("#q").addEventListener("input",function(e){S.q=e.target.value.trim();S.shown=PAGE;render()});
+$("#fh").onchange=function(e){S.https=e.target.checked;S.shown=PAGE;render()};
+$("#fa").onchange=function(e){S.ar=e.target.checked;S.shown=PAGE;render()};
+$("#ff").onchange=function(e){S.fav=e.target.checked;S.shown=PAGE;render()};
+load();
+})();
+</script>
+</body>
+</html>
