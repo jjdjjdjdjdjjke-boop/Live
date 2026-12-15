@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شاشتي</title>
+<meta name="claude:search" content="نموذج تطبيق بث للجوال بواجهة عربية: أقسام للقنوات المباشرة والأفلام والمسلسلات، مشغّل فيديو يدعم روابط HLS وMP4، بحث، مفضلة، وإضافة محتوى برابطك الخاص. يشبه تطبيقات البث مثل نتفلكس وشاهد.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a26">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--ink:#14202c;--mute:#5b6b7a;--line:#dde3e9;--accent:#e8a21c;--live:#d6336c;--on-accent:#1b1300;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--surface:#172230;--ink:#edf1f5;--mute:#93a3b3;--line:#243344;--accent:#f2b84b;--live:#ff5d8f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1621;--surface:#172230;--ink:#edf1f5;--mute:#93a3b3;--line:#243344;--accent:#f2b84b;--live:#ff5d8f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;line-height:1.6;padding-bottom:76px;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+h1{font-size:22px;font-weight:700;flex:0 0 auto}
+.search{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:22px;padding:8px 16px;font:inherit;font-size:15px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2{font-size:17px;font-weight:700;padding:16px 16px 8px}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x proximity}
+.card{flex:0 0 132px;scroll-snap-align:start;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;padding:0 16px}
+.grid .card{flex:none}
+.poster{aspect-ratio:2/3;border-radius:12px;position:relative;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:700;font-size:15px;line-height:1.3;overflow:hidden}
+.poster.wide{aspect-ratio:16/10}
+.poster span{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 60%)}
+.badge{position:absolute;top:8px;inset-inline-start:8px;z-index:1;background:var(--live);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px}
+.meta{font-size:12.5px;color:var(--mute);padding-top:5px}
+.hero{margin:6px 16px 0;border-radius:16px;min-height:190px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.6),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero b{font-size:24px}.hero p{font-size:14px;opacity:.9;max-width:34ch}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:22px;padding:9px 20px;font:inherit;font-weight:700;cursor:pointer;align-self:flex-start}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.empty{padding:36px 24px;text-align:center;color:var(--mute)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:inherit;font-size:12.5px;padding:10px 0 8px;cursor:pointer}
+nav button svg{display:block;margin:0 auto 2px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="true"]{color:var(--accent);font-weight:700}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+.sheet[hidden]{display:none}
+.player{background:#000;aspect-ratio:16/9;width:100%;display:flex;align-items:center;justify-content:center;color:#cbd5df;text-align:center;font-size:14px;padding:16px}
+video{width:100%;height:100%;background:#000}
+.info{padding:14px 16px}.info h3{font-size:20px}
+.acts{display:flex;gap:10px;padding:0 16px 12px;flex-wrap:wrap}
+form{padding:8px 16px;display:grid;gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input,select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;width:100%}
+input[dir=ltr]{text-align:left}
+.note{font-size:13px;color:var(--mute);padding:4px 16px}
+.toast{position:fixed;bottom:90px;inset-inline:16px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>شاشتي</h1><input id="q" class="search" type="search" placeholder="ابحث عن فيلم أو قناة" aria-label="بحث"></header>
+<main id="main"></main>
+
+<div id="sheet" class="sheet" hidden></div>
+
+<nav aria-label="التنقل">
+<button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+<button data-tab="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg>مباشر</button>
+<button data-tab="movies"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg>أفلام</button>
+<button data-tab="favs"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.400-7 10-7 10z"/></svg>المفضلة</button>
+<button data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>إضافة</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script>
+var G=["linear-gradient(160deg,#1d3557,#457b9d)","linear-gradient(160deg,#5f0f40,#9a031e)","linear-gradient(160deg,#264653,#2a9d8f)","linear-gradient(160deg,#3a0ca3,#7209b7)","linear-gradient(160deg,#6a040f,#e85d04)","linear-gradient(160deg,#0b525b,#65a30d)","linear-gradient(160deg,#343a40,#6c757d)","linear-gradient(160deg,#4a1942,#c9184a)"];
+var SAMPLE=[
+{id:"s1",type:"live",title:"قناة الأخبار",genre:"أخبار",g:0},
+{id:"s2",type:"live",title:"قناة الرياضة",genre:"رياضة",g:4},
+{id:"s3",type:"live",title:"قناة الوثائقيات",genre:"وثائقي",g:5},
+{id:"s4",type:"live",title:"قناة الأطفال",genre:"أطفال",g:3},
+{id:"m1",type:"movie",title:"ليلة في الصحراء",genre:"دراما",year:2024,g:4},
+{id:"m2",type:"movie",title:"آخر المسافرين",genre:"مغامرة",year:2023,g:2},
+{id:"m3",type:"movie",title:"ظل المدينة",genre:"إثارة",year:2025,g:1},
+{id:"m4",type:"movie",title:"أيام الميناء",genre:"دراما",year:2022,g:0},
+{id:"m5",type:"movie",title:"سر الجزيرة",genre:"غموض",g:7,year:2021},
+{id:"m6",type:"movie",title:"عودة الغيم",genre:"عائلي",g:5,year:2024}
+];
+var mine=[],favs=[],tab="home",qv="";
+try{mine=JSON.parse(localStorage.getItem("mine")||"[]");favs=JSON.parse(localStorage.getItem("favs")||"[]")}catch(e){}
+function save(){try{localStorage.setItem("mine",JSON.stringify(mine));localStorage.setItem("favs",JSON.stringify(favs))}catch(e){}}
+function all(){return SAMPLE.concat(mine)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function find(id){return all().filter(function(x){return x.id===id})[0]}
+function card(x,wide){
+ var live=x.type==="live";
+ return '<button class="card" data-id="'+x.id+'"><div class="poster'+(wide?' wide':'')+'" style="background:'+G[(x.g||0)%G.length]+'">'+(live?'<i class="badge">مباشر</i>':'')+'<span>'+esc(x.title)+'</span></div><div class="meta">'+esc(x.genre||"")+(x.year?" — "+x.year:"")+'</div></button>';
+}
+function rowOf(title,list,wide){return list.length?'<h2>'+title+'</h2><div class="row">'+list.map(function(x){return card(x,wide)}).join("")+'</div>':""}
+function render(){
+ var m=document.getElementById("main"),list=all(),h="";
+ document.querySelectorAll("nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===tab)});
+ if(qv){var r=list.filter(function(x){return (x.title+" "+(x.genre||"")).indexOf(qv)>-1});
+  m.innerHTML=r.length?'<h2>نتائج البحث</h2><div class="grid">'+r.map(function(x){return card(x)}).join("")+'</div>':'<p class="empty">ما لقينا نتائج لـ «'+esc(qv)+'». جرّب كلمة ثانية.</p>';return}
+ if(tab==="home"){
+  var f=list.filter(function(x){return x.type==="movie"})[0]||list[0];
+  h='<div class="hero" style="background:'+G[f.g%G.length]+'"><b>'+esc(f.title)+'</b><p>'+esc(f.genre)+(f.year?" — "+f.year:"")+'</p><button class="btn" data-id="'+f.id+'">شاهد الآن</button></div>';
+  h+=rowOf("مباشر الآن",list.filter(function(x){return x.type==="live"}),true);
+  h+=rowOf("أفلام",list.filter(function(x){return x.type==="movie"}));
+  h+=rowOf("أضفتها أنت",mine);
+ }else if(tab==="live"||tab==="movies"){
+  var t=tab==="live"?"live":"movie",l=list.filter(function(x){return x.type===t});
+  h='<h2>'+(t==="live"?"القنوات المباشرة":"الأفلام")+'</h2><div class="grid">'+l.map(function(x){return card(x,t==="live")}).join("")+'</div>';
+ }else if(tab==="favs"){
+  var fl=list.filter(function(x){return favs.indexOf(x.id)>-1});
+  h=fl.length?'<h2>المفضلة</h2><div class="grid">'+fl.map(function(x){return card(x)}).join("")+'</div>':'<p class="empty">ما أضفت شي للمفضلة بعد. افتح أي فيلم أو قناة واضغط «أضف للمفضلة».</p>';
+ }else if(tab==="add"){
+  h='<h2>أضف محتواك</h2><p class="note">ألصق رابط بث (m3u8) أو فيديو (mp4) تملك حقوقه أو مصرّح لك باستخدامه.</p>'+
+  '<form id="f"><label>العنوان<input name="t" required maxlength="60"></label><label>النوع<select name="k"><option value="live">بث مباشر</option><option value="movie">فيلم</option></select></label><label>التصنيف<input name="g" maxlength="30" placeholder="مثلاً: دراما"></label><label>رابط الفيديو<input name="u" type="url" dir="ltr" required placeholder="https://…/stream.m3u8"></label><button class="btn" type="submit">حفظ</button></form>';
+  if(mine.length)h+='<h2>محتواك</h2><div class="grid">'+mine.map(function(x){return card(x)}).join("")+'</div>';
+ }
+ m.innerHTML=h;
+}
+function openItem(id){
+ var x=find(id);if(!x)return;
+ var s=document.getElementById("sheet"),isF=favs.indexOf(id)>-1;
+ s.innerHTML='<div class="player" id="pl">'+(x.url?'':'هذا عنصر تجريبي بدون رابط بث. أضف محتواك من تبويب «إضافة» ليُشغَّل هنا.')+'</div><div class="info"><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.genre||"")+(x.year?" — "+x.year:"")+(x.type==="live"?" — بث مباشر":"")+'</div></div><div class="acts"><button class="btn" id="fv">'+(isF?"إزالة من المفضلة":"أضف للمفضلة")+'</button><button class="btn ghost" id="cl">رجوع</button>'+(x.mine?'<button class="btn ghost" id="dl">حذف</button>':'')+'</div>';
+ s.hidden=false;s.scrollTop=0;
+ if(x.url){
+  var v=document.createElement("video");v.controls=true;v.playsInline=true;v.autoplay=true;
+  v.onerror=function(){document.getElementById("pl").textContent="تعذّر تشغيل الرابط. تأكد أنه يعمل ويسمح بالتشغيل من موقع آخر (CORS)."};
+  var p=document.getElementById("pl");p.innerHTML="";p.style.padding="0";p.appendChild(v);
+  if(/\.m3u8/i.test(x.url)&&window.Hls&&Hls.isSupported()){var h=new Hls();h.loadSource(x.url);h.attachMedia(v);h.on(Hls.Events.ERROR,function(e,d){if(d.fatal)v.onerror()})}
+  else v.src=x.url;
+ }
+ document.getElementById("cl").onclick=closeItem;
+ document.getElementById("fv").onclick=function(){var i=favs.indexOf(id);if(i>-1)favs.splice(i,1);else favs.push(id);save();toast(i>-1?"أُزيل من المفضلة":"أُضيف للمفضلة");openItem(id)};
+ var d=document.getElementById("dl");if(d)d.onclick=function(){if(d.dataset.sure){mine=mine.filter(function(y){return y.id!==id});favs=favs.filter(function(y){return y!==id});save();closeItem();render();toast("تم الحذف")}else{d.dataset.sure=1;d.textContent="اضغط مرة ثانية للتأكيد"}};
+}
+function closeItem(){var s=document.getElementById("sheet");s.hidden=true;s.innerHTML=""}
+function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},1800)}
+document.addEventListener("click",function(e){
+ var c=e.target.closest("[data-id]");if(c){openItem(c.dataset.id);return}
+ var n=e.target.closest("nav button");if(n){tab=n.dataset.tab;qv="";document.getElementById("q").value="";render();window.scrollTo(0,0)}
+});
+document.addEventListener("submit",function(e){
+ e.preventDefault();var f=e.target,d=new FormData(f);
+ mine.push({id:"u"+Date.now(),mine:true,type:d.get("k"),title:d.get("t"),genre:d.get("g"),url:d.get("u"),g:Math.floor(Math.random()*G.length)});
+ save();toast("تمت الإضافة");tab=d.get("k")==="live"?"live":"movies";render();
+});
+document.getElementById("q").addEventListener("input",function(e){qv=e.target.value.trim();render()});
+render();
+</script>
+</body>
+</html>
